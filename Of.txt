@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lite Chat Mobile</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+      background: #f0f2f5; 
+      height: 100vh; 
+      display: flex; 
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    
+    .header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .user-info {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .logout-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .nav-tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-bottom: 3px solid transparent;
+    }
+    
+    .nav-tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+    
+    /* Content Area */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .tab-content {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Chat List */
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      background: white;
+    }
+    
+    .chat-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    
+    .chat-item:hover {
+      background: #f8f9fa;
+    }
+    
+    .chat-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin-right: 15px;
+      object-fit: cover;
+    }
+    
+    .chat-info {
+      flex: 1;
+    }
+    
+    .chat-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    
+    .chat-status {
+      font-size: 0.8rem;
+      color: #666;
+    }
+    
+    .status-online {
+      color: #4caf50;
+    }
+    
+    .status-offline {
+      color: #999;
+    }
+    
+    /* Add Friend/Group Section */
+    .add-section {
+      padding: 15px;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .add-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .add-input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    
+    .add-input:focus {
+      border-color: #667eea;
+    }
+    
+    .add-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    /* Chat Window */
+    .chat-window {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      background: #f0f2f5;
+    }
+    
+    .chat-window.active {
+      display: flex;
+    }
+    
+    .chat-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .back-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    
+    .chat-title {
+      flex: 1;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    /* Messages */
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      background: #f0f2f5;
+    }
+    
+    .message {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .message.own {
+      align-items: flex-end;
+    }
+    
+    .message.other {
+      align-items: flex-start;
+    }
+    
+    .message-bubble {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      word-wrap: break-word;
+      position: relative;
+    }
+    
+    .message.own .message-bubble {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .message.other .message-bubble {
+      background: white;
+      color: #333;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .message-sender {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    
+    .message.own .message-sender {
+      color: #999;
+      text-align: right;
+    }
+    
+    .message-text {
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    
+    .message-time {
+      font-size: 0.7rem;
+      color: #999;
+      margin-top: 4px;
+    }
+    
+    /* Input Area */
+    .input-area {
+      background: white;
+      padding: 15px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .message-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #f8f9fa;
+    }
+    
+    .message-input:focus {
+      border-color: #667eea;
+      background: white;
+    }
+    
+    .send-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+    
+    .send-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    /* Group Creation Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      width: 90%;
+      max-width: 400px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #666;
+    }
+    
+    .friend-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      margin: 15px 0;
+    }
+    
+    .friend-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 15px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .friend-checkbox {
+      margin-right: 10px;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+    }
+    
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Main View -->
+  <div id="mainView">
+    <div class="header">
+      <h1>💬 Lite Chat</h1>
+      <div class="header-right">
+        <div class="user-info">
+          <span id="welcome"></span>
+        </div>
+        <button class="logout-btn" onclick="logout()">Çıkış</button>
+      </div>
+    </div>
+    
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('friends')">Arkadaşlar</button>
+      <button class="nav-tab" onclick="switchTab('groups')">Gruplar</button>
+    </div>
+    
+    <div class="content">
+      <!-- Friends Tab -->
+      <div id="friendsTab" class="tab-content active">
+        <div class="add-section">
+          <div class="add-form">
+            <input type="text" class="add-input" id="friendInput" placeholder="Kullanıcı adı ile arkadaş ekle...">
+            <button class="add-btn" onclick="addFriend()">Ekle</button>
+          </div>
+        </div>
+        <div class="chat-list" id="friendsList">
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <h3>Arkadaş Bulunamadı</h3>
+            <p>Yukarıdaki kutucuktan arkadaş ekleyebilirsin</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Groups Tab -->
+      <div id="groupsTab" class="tab-content">
+        <div class="add-section">
+          <div class="add-form">
+            <input type="text" class="add-input" id="groupInput" placeholder="Grup adı...">
+            <button class="add-btn" onclick="showCreateGroupModal()">Oluştur</button>
+          </div>
+        </div>
+        <div class="chat-list" id="groupsList">
+          <div class="empty-state">
+            <div class="empty-icon">👨‍👩‍👧‍👦</div>
+            <h3>Grup Bulunamadı</h3>
+            <p>Yukarıdaki kutucuktan grup oluşturabilirsin</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Chat Window -->
+  <div id="chatWindow" class="chat-window">
+    <div class="chat-header">
+      <button class="back-btn" onclick="backToMain()">←</button>
+      <div class="chat-title" id="chatTitle"></div>
+    </div>
+    
+    <div class="messages-container" id="messagesContainer">
+      <!-- Messages will appear here -->
+    </div>
+    
+    <div class="input-area">
+      <input type="text" class="message-input" id="messageInput" placeholder="Mesaj yazın..." maxlength="500">
+      <button class="send-btn" onclick="sendMessage()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Create Group Modal -->
+  <div id="createGroupModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Grup Oluştur</h3>
+        <button class="close-btn" onclick="closeGroupModal()">&times;</button>
+      </div>
+      
+      <div class="form-group">
+        <label>Grup Adı:</label>
+        <input type="text" class="add-input" id="modalGroupName" placeholder="Grup adını girin...">
+      </div>
+      
+      <div class="form-group">
+        <label>Arkadaşları Seç:</label>
+        <div class="friend-list" id="modalFriendsList">
+          <!-- Friends will be listed here -->
+        </div>
+      </div>
+      
+      <button class="add-btn" onclick="createGroup()" style="width: 100%; margin-top: 15px;">Grubu Oluştur</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const username = localStorage.getItem("username");
+    if (!username) {
+      location.href = "/";
+    }
+    
+    document.getElementById("welcome").textContent = username;
+    
+    const socket = io();
+    let currentChat = null;
+    let currentChatType = null;
+    let friends = [];
+    let groups = [];
+    
+    // Socket connection
+    socket.emit("user_connected", username);
+    
+    // Load initial data
+    loadFriends();
+    loadGroups();
+    
+    // Socket events
+    socket.on("new_message", (message) => {
+      if (currentChat && currentChat === message.chatId) {
+        addMessageToChat(message);
+      }
+    });
+    
+    socket.on("user_status", (data) => {
+      updateUserStatus(data.username, data.status);
+    });
+    
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      
+      document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+      document.getElementById(tab + 'Tab').classList.add('active');
+    }
+    
+    // Load friends
+    async function loadFriends() {
+      try {
+        const response = await fetch(`/friends/${username}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          friends = data.friends;
+          renderFriends();
+        }
+      } catch (error) {
+        console.error('Error loading friends:', error);
+      }
+    }
+    
+    // Render friends list
+    function renderFriends() {
+      const friendsList = document.getElementById('friendsList');
+      
+      if (friends.length === 0) {
+        friendsList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <h3>Arkadaş Bulunamadı</h3>
+            <p>Yukarıdaki kutucuktan arkadaş ekleyebilirsin</p>
+          </div>
+        `;
+        return;
+      }
+      
+      friendsList.innerHTML = friends.map(friend => `
+        <div class="chat-item" onclick="openPrivateChat('${friend.username}')">
+          <img src="${friend.avatar}" alt="${friend.username}" class="chat-avatar">
+          <div class="chat-info">
+            <div class="chat-name">${friend.username}</div>
+            <div class="chat-status ${friend.status === 'online' ? 'status-online' : 'status-offline'}">
+              ${friend.status === 'online' ? 'Çevrimiçi' : 'Çevrimdışı'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // Add friend
+    async function addFriend() {
+      const friendInput = document.getElementById('friendInput');
+      const friendUsername = friendInput.value.trim();
+      
+      if (!friendUsername) {
+        alert('Kullanıcı adı girin');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/add-friend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, friendUsername })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          friendInput.value = '';
+          loadFriends();
+          alert('Arkadaş eklendi!');
+        } else {
+          alert(data.message);
+        }
+      } catch (error) {
+        alert('Bağlantı hatası');
+      }
+    }
+    
+    // Load groups
+    async function loadGroups() {
+      try {
+        const response = await fetch(`/groups/${username}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          groups = data.groups;
+          renderGroups();
+        }
+      } catch (error) {
+        console.error('Error loading groups:', error);
+      }
+    }
+    
+    // Render groups list
+    function renderGroups() {
+      const groupsList = document.getElementById('groupsList');
+      
+      if (groups.length === 0) {
+        groupsList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">👨‍👩‍👧‍👦</div>
+            <h3>Grup Bulunamadı</h3>
+            <p>Yukarıdaki kutucuktan grup oluşturabilirsin</p>
+          </div>
+        `;
+        return;
+      }
+      
+      groupsList.innerHTML = groups.map(group => `
+        <div class="chat-item" onclick="openGroupChat('${group.id}', '${group.name}')">
+          <img src="${group.avatar}" alt="${group.name}" class="chat-avatar">
+          <div class="chat-info">
+            <div class="chat-name">${group.name}</div>
+            <div class="chat-status">${group.members.length} üye</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // Show create group modal
+    function showCreateGroupModal() {
+      const groupName = document.getElementById('groupInput').value.trim();
+      if (!groupName) {
+        alert('Grup adı girin');
+        return;
+      }
+      
+      document.getElementById('modalGroupName').value = groupName;
+      loadModalFriends();
+      document.getElementById('createGroupModal').classList.add('active');
+    }
+    
+    // Load friends in modal
+    function loadModalFriends() {
+      const modalFriendsList = document.getElementById('modalFriendsList');
+      
+      if (friends.length === 0) {
+        modalFriendsList.innerHTML = '<p style="text-align: center; padding: 20px;">Arkadaş bulunamadı</p>';
+        return;
+      }
+      
+      modalFriendsList.innerHTML = friends.map(friend => `
+        <div class="friend-item">
+          <input type="checkbox" class="friend-checkbox" value="${friend.username}" id="friend_${friend.username}">
+          <img src="${friend.avatar}" alt="${friend.username}" style="width: 30px; height: 30px; border-radius: 50%; margin-right: 10px;">
+          <label for="friend_${friend.username}">${friend.username}</label>
+        </div>
+      `).join('');
+    }
+    
+    // Create group
+    async function createGroup() {
+      const groupName = document.getElementById('modalGroupName').value.trim();
+      const selectedFriends = Array.from(document.querySelectorAll('.friend-checkbox:checked')).map(cb => cb.value);
+      
+      if (!groupName) {
+        alert('Grup adı girin');
+        return;
+      }
+      
+      if (selectedFriends.length === 0) {
+        alert('En az bir arkadaş seçin');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/create-group', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            groupName, 
+            creator: username, 
+            members: selectedFriends 
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          closeGroupModal();
+          document.getElementById('groupInput').value = '';
+          loadGroups();
+          alert('Grup oluşturuldu!');
+        } else {
+          alert(data.message);
+        }
+      } catch (error) {
+        alert('Bağlantı hatası');
+      }
+    }
+    
+    // Close group modal
+    function closeGroupModal() {
+      document.getElementById('createGroupModal').classList.remove('active');
+    }
+    
+    // Open private chat
+    function openPrivateChat(friendUsername) {
+      currentChat = [username, friendUsername].sort().join('_');
+      currentChatType = 'friend';
+      
+      document.getElementById('chatTitle').textContent = friendUsername;
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('chatWindow').classList.add('active');
+      
+      socket.emit('join_chat', { chatId: currentChat });
+      loadMessages();
+    }
+    
+    // Open group chat
+    function openGroupChat(groupId, groupName) {
+      currentChat = groupId;
+      currentChatType = 'group';
+      
+      document.getElementById('chatTitle').textContent = groupName;
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('chatWindow').classList.add('active');
+      
+      socket.emit('join_chat', { chatId: currentChat });
+      loadMessages();
+    }
+    
+    // Back to main view
+    function backToMain() {
+      document.getElementById('mainView').style.display = 'flex';
+      document.getElementById('chatWindow').classList.remove('active');
+      currentChat = null;
+      currentChatType = null;
+    }
+    
+    // Load messages
+    async function loadMessages() {
+      try {
+        const response = await fetch(`/messages/${currentChatType}/${currentChat}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          const messagesContainer = document.getElementById('messagesContainer');
+          messagesContainer.innerHTML = '';
+          
+          data.messages.forEach(message => {
+            addMessageToChat(message);
+          });
+        }
+      } catch (error) {
+        console.error('Error loading messages:', error);
+      }
+    }
+    
+    // Add message to chat
+    function addMessageToChat(message) {
+      const messagesContainer = document.getElementById('messagesContainer');
+      const isOwn = message.sender === username;
+      
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isOwn ? 'own' : 'other'}`;
+      
+      const time = new Date(message.timestamp).toLocaleTimeString('tr-TR', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+      
+      messageDiv.innerHTML = `
+        ${!isOwn && currentChatType === 'group' ? `<div class="message-sender">${message.sender}</div>` : ''}
+        <div class="message-bubble">
+          <div class="message-text">${message.text}</div>
+          <div class="message-time">${time}</div>
+        </div>
+      `;
+      
+      messagesContainer.appendChild(messageDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+    
+    // Send message
+    function sendMessage() {
+      const messageInput = document.getElementById('messageInput');
+      const message = messageInput.value.trim();
+      
+      if (message && currentChat) {
+        const eventName = currentChatType === 'friend' ? 'private_message' : 'group_message';
+        
+        socket.emit(eventName, {
+          chatId: currentChat,
+          sender: username,
+          text: message
+        });
+        
+        messageInput.value = '';
+      }
+    }
+    
+    // Enter key to send
+    document.getElementById('messageInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+    
+    // Update user status
+    function updateUserStatus(user, status) {
+      const friendElement = document.querySelector(`[onclick="openPrivateChat('${user}')"] .chat-status`);
+      if (friendElement) {
+        friendElement.textContent = status === 'online' ? 'Çevrimiçi' : 'Çevrimdışı';
+        friendElement.className = `chat-status ${status === 'online' ? 'status-online' : 'status-offline'}`;
+      }
+    }
+    
+    // Logout function
+    function logout() {
+      if (confirm("Çıkış yapmak istediğinizden emin misiniz?")) {
+        localStorage.clear();
+        location.href = "/";
+      }
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('createGroupModal');
+      if (event.target === modal) {
+        closeGroupModal();
+      }
+    }
+  </script>
+</body>
+</html>
